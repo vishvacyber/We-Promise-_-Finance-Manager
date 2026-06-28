@@ -48,6 +48,12 @@ fr:
           expires: "Expire le %{date}"
           delete: "Supprimer"
           delete_all: "Tout supprimer"
+        delete_user:
+          button: "Supprimer"
+          confirm: "Supprimer définitivement %{email} ? Cela désactive le compte et supprime ses données. Cette action est irréversible."
       update:
         success: "Rôle de l'utilisateur mis à jour avec succès."
         failure: "Échec de la mise à jour du rôle de l'utilisateur."
+      destroy:
+        success: "Utilisateur supprimé avec succès."
+        cannot_delete_self: "Vous ne pouvez pas supprimer votre propre compte depuis le panneau d'administration."
