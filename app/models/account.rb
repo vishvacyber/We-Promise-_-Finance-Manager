@@ -93,7 +93,16 @@ class Account < ApplicationRecord
   has_many :account_statements
 
   delegated_type :accountable, types: Accountable::TYPES, dependent: :destroy
-  delegate :subtype, to: :accountable, allow_nil: true
+
+  def subtype
+    if association(:accountable).loaded?
+      return association(:accountable).target&.subtype
+    end
+
+    return self[:subtype] if self[:subtype].present?
+
+    accountable&.subtype
+  end
 
   # Writer for subtype that delegates to the accountable.
   # This allows forms to set subtype directly on the account.
@@ -106,8 +115,17 @@ class Account < ApplicationRecord
   # preserved; the later `accountable_attributes` assignment (update_only) then
   # updates this same record instead of building a new one.
   def subtype=(value)
+    self[:subtype] = value
+
     self.accountable = accountable_class.new if accountable.nil? && accountable_type.present?
-    accountable&.subtype = value
+
+    if association(:accountable).loaded? && (target = association(:accountable).target)
+      if target.respond_to?(:subtype=) && (value.present? || target.subtype.blank?)
+        target.subtype = value
+      end
+    elsif accountable&.respond_to?(:subtype=)
+      accountable.subtype = value
+    end
   end
 
   accepts_nested_attributes_for :accountable, update_only: true
@@ -364,14 +382,6 @@ class Account < ApplicationRecord
     accountable_type == "Crypto" &&
       accountable&.subtype == "exchange" &&
       manual?
-  end
-
-  # True when the account has no live sync provider attached. Mirrors the
-  # `Account.manual` scope so per-instance checks don't drift from the query.
-  def manual?
-    account_providers.none? &&
-      plaid_account_id.blank? &&
-      simplefin_account_id.blank?
   end
 
   # Default GoalPledge kind for this account. Manual accounts get
