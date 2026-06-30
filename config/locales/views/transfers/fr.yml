@@ -30,5 +30,7 @@ fr:
       note_placeholder: Ajoutez une note à ce transfert
       overview: Aperçu
       settings: Paramètres
+      total: Total
+      transfer_amount: Montant du transfert
     update:
       success: Transfert mis à jour
